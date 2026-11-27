@@ -14,6 +14,7 @@ import automata.cocos.AutomatonIsDeterministic;
 import automata.cocos.AutomataCoCos;
 import automata.cocos.StateNameStartsWithCapitalLetter;
 import automata.cocos.TransitionStatesExist;
+import automata.mcp.AutomataMcpServer;
 import automata.visitors.CountStates;
 import automata2cd.Automata2CDConverter;
 import de.monticore.cd.codegen.CDGenerator;
@@ -28,6 +29,7 @@ import org.apache.commons.cli.*;
 import org.apache.commons.lang3.StringUtils;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 
@@ -37,6 +39,17 @@ public class AutomataTool extends AutomataToolTOP {
   
   @Override
   public void doRun(CommandLine cmd) {
+    if (cmd.hasOption("mcp")) {
+      // serve the tool's functionality via MCP (blocks until shutdown)
+      try {
+        new AutomataMcpServer(this).serve(cmd.getOptionValue("mcp"));
+      } catch (IOException | IllegalArgumentException e) {
+        Log.error("0xA1014 Could not start the MCP server: " + e.getMessage());
+      } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+      }
+      return;
+    }
     if (!cmd.hasOption("i")) {
       // if -i input is missing:
       Log.error("0xA1013 Please specify the input file(s) using the -i option");
@@ -159,10 +172,13 @@ public class AutomataTool extends AutomataToolTOP {
     
     hpp.processValue(tc, ast, configTemplateArgs);
   }
-
+  
   @Override
   public Options addAdditionalOptions(Options options) {
-    options.addOption(new Option("o","output",true,"Sets the output path"));
+    options.addOption(new Option("o", "output", true, "Sets the output path"));
+    options.addOption(Option.builder().longOpt("mcp").hasArg().argName("[host:]port").desc(
+        "Starts an MCP server (Streamable HTTP) at http://[host:]port/mcp. "
+            + "Without a host, it binds to the loopback interface(localhost)").get());
     return options;
   }
 }

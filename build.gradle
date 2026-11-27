@@ -36,6 +36,7 @@ dependencies {
   implementation "com.google.guava:guava:$guava_version"
   implementation "de.monticore.lang:cd4analysis:$mc_version"
   implementation "org.apache.commons:commons-lang3:$commons_lang3_version"
+  implementation "de.se_rwth.commons:se-commons-mcp:$mc_version"
 
   // And dependencies for the test source set
   testImplementation "org.junit.jupiter:junit-jupiter-api:$junit_version"
