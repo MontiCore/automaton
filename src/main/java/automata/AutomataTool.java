@@ -41,13 +41,7 @@ public class AutomataTool extends AutomataToolTOP {
   public void doRun(CommandLine cmd) {
     if (cmd.hasOption("mcp")) {
       // serve the tool's functionality via MCP (blocks until shutdown)
-      try {
-        new AutomataMcpServer(this).serve(cmd.getOptionValue("mcp"));
-      } catch (IOException | IllegalArgumentException e) {
-        Log.error("0xA1014 Could not start the MCP server: " + e.getMessage());
-      } catch (InterruptedException e) {
-        Thread.currentThread().interrupt();
-      }
+      new AutomataMcpServer(this).serveCLI(cmd.getOptionValue("mcp", "0"));
       return;
     }
     if (!cmd.hasOption("i")) {
@@ -176,9 +170,10 @@ public class AutomataTool extends AutomataToolTOP {
   @Override
   public Options addAdditionalOptions(Options options) {
     options.addOption(new Option("o", "output", true, "Sets the output path"));
-    options.addOption(Option.builder().longOpt("mcp").hasArg().argName("[host:]port").desc(
+    options.addOption(Option.builder().longOpt("mcp").optionalArg(true).argName("[[host:]port]").desc(
         "Starts an MCP server (Streamable HTTP) at http://[host:]port/mcp. "
-            + "Without a host, it binds to the loopback interface(localhost)").get());
+            + "Without a host, it binds to the loopback interface(localhost)."
+            + "Without a port, it binds to a free port assigned by the OS.").get());
     return options;
   }
 }

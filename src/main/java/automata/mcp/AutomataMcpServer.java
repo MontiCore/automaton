@@ -109,17 +109,6 @@ public class AutomataMcpServer extends McpHttpServer {
         }""";
   }
   
-  protected static boolean hasErrors() {
-    return Log.getFindings().stream().anyMatch(Finding::isError);
-  }
-  
-  protected void setErrorHook() {
-    Log.setErrorHook(() -> {
-      throw new MCFatalError(
-          Log.getFindings().stream().map(Finding::buildMsg).collect(Collectors.joining("\n")));
-    });
-  }
-  
   // MCP schema for the model input
   protected static JsonObject modelSchema() {
     return objectSchema(properties("model", stringProperty("The automaton model as text"), "file",
